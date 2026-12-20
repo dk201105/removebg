@@ -62,7 +62,7 @@
         /* ── Nav ─────────────────────────────────────────────── */
         header {
             position: relative;
-            z-index: 10;
+            z-index: 20;
             padding: 18px 40px;
             display: grid;
             grid-template-columns: 1fr auto 1fr;
@@ -97,6 +97,7 @@
             text-decoration: none; cursor: pointer; transition: color .15s;
         }
         .header-link:hover { color: var(--ink); }
+        .header-menu-btn, .header-link-mobile, .header-link-narrow { display: none; }
         .header-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
 
         /* ── Buttons ─────────────────────────────────────────── */
@@ -138,7 +139,7 @@
             background: var(--surface); border: 1px solid var(--line);
             font-family: var(--font-mono); font-size: 12px; color: var(--muted);
         }
-        .hero-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: block; }
+        .hero-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: block; flex-shrink: 0; }
         .hero h1 {
             font-size: clamp(38px, 5.4vw, 56px); font-weight: 600;
             line-height: 1.1; letter-spacing: -0.03em;
@@ -495,12 +496,19 @@
         @media (max-width: 1180px) {
             .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
             .canvas { grid-column: 1 / -1; order: -1; min-height: 520px; }
-            .header-nav { display: none; }
             header { grid-template-columns: 1fr auto; }
+            .header-menu-btn { display: inline-flex; }
+            .header-link-mobile { display: block; }
+            .header-nav { display: none; position: absolute; top: 100%; left: 16px; right: 16px; z-index: 50; flex-direction: column; align-items: stretch; gap: 0; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(20,19,15,.14); }
+            .header-nav.open { display: flex; }
+            .header-nav .header-link { padding: 12px 14px; border-radius: 8px; }
+            .header-nav .header-link:hover { background: var(--chip); }
         }
         @media (max-width: 720px) {
             header { padding: 14px 20px; }
             .header-actions .btn-ghost { display: none; }
+            .header-actions .btn-bookmarklet { display: none; }
+            .header-link-narrow { display: block; }
             main { padding: 0 16px 8px; }
             .hero { padding: 32px 0 24px; }
             .hero p { font-size: 15px; }
@@ -514,6 +522,8 @@
             .batch-hint { display: none; }
             footer { padding: 20px; flex-direction: column; align-items: flex-start; }
             .footer-left { gap: 8px 14px; }
+            .footer-sep { display: none; }
+            .hero-badge { text-align: left; max-width: 100%; line-height: 1.4; border-radius: 18px; }
             .tool-actions { margin-left: 0; }
         }
     </style>
@@ -530,15 +540,18 @@
             </a>
             <span class="chip">FREE · BATCH</span>
         </div>
-        <nav class="header-nav">
+        <nav class="header-nav" id="headerNav">
             <a class="header-link" onclick="openModal('apiModal')">Developers</a>
             <a class="header-link" onclick="openModal('integrationsModal')">Integrations</a>
             <a class="header-link" onclick="openModal('pricingModal')">Pricing</a>
             <a class="header-link" onclick="openModal('privacyModal')">Privacy</a>
+            <a class="header-link header-link-mobile" onclick="openModal('historyModal')">History</a>
+            <a class="header-link header-link-narrow" onclick="openModal('bookmarkletModal')">Get bookmarklet</a>
         </nav>
         <div class="header-actions">
             <button class="btn btn-ghost" type="button" onclick="openModal('historyModal')">History</button>
-            <button class="btn btn-secondary" type="button" onclick="openModal('bookmarkletModal')" title="Browser capture bookmarklet">Get bookmarklet</button>
+            <button class="btn btn-secondary btn-bookmarklet" type="button" onclick="openModal('bookmarkletModal')" title="Browser capture bookmarklet">Get bookmarklet</button>
+            <button class="btn btn-secondary header-menu-btn" id="headerMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="headerNav">Menu</button>
         </div>
     </header>
 
@@ -901,7 +914,7 @@
     <footer>
         <div class="footer-left">
             <span>Runs locally · no uploads · no tracking</span>
-            <span>·</span>
+            <span class="footer-sep">·</span>
             <a class="credit" href="https://github.com/dk201105" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
                 <span>Made by: <strong>dk201105</strong></span>
@@ -1276,6 +1289,29 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
             }
         };
 
+        // Escape closes the top-most open modal (or the mobile menu)
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const open = document.querySelectorAll('.modal-overlay.visible');
+            if (open.length) { open[open.length - 1].classList.remove('visible'); return; }
+            const nav = document.getElementById('headerNav');
+            if (nav && nav.classList.contains('open')) {
+                nav.classList.remove('open');
+                document.getElementById('headerMenuBtn')?.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Mobile header menu
+        (function () {
+            const btn = document.getElementById('headerMenuBtn');
+            const nav = document.getElementById('headerNav');
+            if (!btn || !nav) return;
+            const setOpen = (open) => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+            btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!nav.classList.contains('open')); });
+            nav.addEventListener('click', (e) => { if (e.target.closest('.header-link')) setOpen(false); });
+            document.addEventListener('click', (e) => { if (!nav.contains(e.target) && e.target !== btn) setOpen(false); });
+        })();
+
         window.switchApiTab = function(tab) {
             document.getElementById('apiCodeCurl').style.display = tab === 'curl' ? 'block' : 'none';
             document.getElementById('apiCodePython').style.display = tab === 'python' ? 'block' : 'none';
@@ -1310,18 +1346,23 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
         }
 
         function resizeImageFile(file, maxDim) {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 const img = new Image();
                 const url = URL.createObjectURL(file);
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('This file could not be read as an image (it may be corrupt or unsupported).'));
+                };
                 img.onload = () => {
                     URL.revokeObjectURL(url);
+                    if (!img.width || !img.height) { reject(new Error('Image has no readable dimensions.')); return; }
                     const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
                     const w = Math.round(img.width * scale);
                     const h = Math.round(img.height * scale);
                     const c = document.createElement('canvas');
                     c.width = w; c.height = h;
                     c.getContext('2d').drawImage(img, 0, 0, w, h);
-                    c.toBlob(resolve, 'image/png');
+                    c.toBlob(b => b ? resolve(b) : reject(new Error('Could not prepare image for processing.')), 'image/png');
                 };
                 img.src = url;
             });
@@ -2024,7 +2065,8 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
             items: [],
             activeId: null,
             quality: 'ultra',
-            activeWorkers: 0
+            activeWorkers: 0,
+            customBgFile: null
         };
         let _nextItemId = 1;
 
@@ -2052,7 +2094,7 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
                 maskW: 0,
                 maskH: 0,
                 errorMsg: null,
-                customBgBlob: null
+                customBgBlob: App.customBgFile
             };
         }
 
@@ -2163,7 +2205,7 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
             const doneCount = App.items.filter(i => i.status === 'done').length;
             const total = App.items.length;
             if (total > 0 && doneCount === total && App.activeWorkers === 0) {
-                setStatus(`All ${total} photos processed!`, 'success');
+                setStatus(`All ${total} ${total === 1 ? 'photo' : 'photos'} processed!`, 'success');
             }
             renderBatchUI();
         }
@@ -2596,6 +2638,16 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
             });
         }
 
+        // "Image" background chosen but no image picked yet -> block export instead of silently saving a blank background
+        function missingCustomBg(items) {
+            if (document.getElementById('bgType')?.value !== 'custom') return false;
+            return items.some(i => !i.customBgBlob);
+        }
+        function warnMissingCustomBg() {
+            setStatus('Choose a background image first (Export → Background → Select image), or pick another background.', 'error');
+            document.getElementById('bgCustomControls')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
         async function updateExportPreview() {
             const item = App.items.find(i => i.id === App.activeId);
             if (!item || !item.resultBlob) return;
@@ -2613,6 +2665,19 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
 
             const resultImg = document.getElementById('resultImg');
             const resultWrap = document.getElementById('resultImgWrap');
+
+            const dlBtn = document.getElementById('downloadBtn');
+            const blocked = bgType === 'custom' && !item.customBgBlob;
+            dlBtn.setAttribute('aria-disabled', blocked ? 'true' : 'false');
+            dlBtn.title = blocked ? 'Select a background image first' : '';
+            if (blocked) {
+                // Show the plain cutout until a background image is chosen
+                dlBtn.removeAttribute('href');
+                resultImg.src = item.resultUrl;
+                resultImg.style.background = 'transparent';
+                resultWrap.classList.add('checkerboard');
+                return;
+            }
 
             if (bgType === 'transparent' && format === 'image/png' && shadow === 'none') {
                 const dl = document.getElementById('downloadBtn');
@@ -2642,6 +2707,7 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
         async function downloadAllAsZip() {
             const doneItems = App.items.filter(i => i.status === 'done' && i.resultBlob);
             if (!doneItems.length) return;
+            if (missingCustomBg(doneItems)) { warnMissingCustomBg(); return; }
 
             const btn = document.getElementById('downloadAllBtn');
             const origHtml = btn.innerHTML;
@@ -2753,6 +2819,7 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
                 if (file) {
                     customName.textContent = file.name;
                     // Apply to every photo in the batch so "Download all" stays consistent
+                    App.customBgFile = file;
                     App.items.forEach(i => { i.customBgBlob = file; });
                     updateExportPreview();
                 }
@@ -2849,6 +2916,11 @@ add_filter('wp_generate_attachment_metadata', function($metadata, $attachment_id
                         btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy to clipboard`;
                     }, 2000);
                 }
+            });
+
+            document.getElementById('downloadBtn').addEventListener('click', (e) => {
+                const item = App.items.find(i => i.id === App.activeId);
+                if (item && missingCustomBg([item])) { e.preventDefault(); warnMissingCustomBg(); }
             });
 
             document.getElementById('newBtn').addEventListener('click', clearAll);
